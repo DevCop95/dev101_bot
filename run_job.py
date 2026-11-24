@@ -1356,13 +1356,13 @@ def send_to_telegram(message):
         payload["text"] = message.encode("utf-16-le")[:8186].decode("utf-16-le", errors="ignore") + "..."
         payload.pop("parse_mode")
     try:
-        r = requests.post(url, json=payload, timeout=10)
+        r = requests.post(url, json=payload, timeout=(10, 30))
         data = r.json()
         if (r.status_code == 400 and data.get("ok") is False
                 and "parse_mode" in payload
                 and "parse entities" in str(data.get("description", "")).lower()):
             payload.pop("parse_mode", None)
-            r = requests.post(url, json=payload, timeout=10)
+            r = requests.post(url, json=payload, timeout=(10, 30))
             data = r.json()
         if r.status_code == 200 and data.get("ok") is True:
             message_id = data.get("result", {}).get("message_id")
@@ -1383,7 +1383,7 @@ def send_to_telegram(message):
         return {"status": "uncertain", "error": "unconfirmed_transport"}
 
 
-STUCK_ALERT_WINDOW_HOURS = 24
+STUCK_ALERT_WINDOW_HOURS = 1
 MAX_SCRAPER_WORKERS = 6
 
 
